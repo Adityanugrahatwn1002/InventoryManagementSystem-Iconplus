@@ -8,34 +8,41 @@
 | Project | InventoryManagementSystem-Iconplus |
 | Phase | 02 — Database Implementation |
 | Current task | Schema Finalization Before Migration |
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 02 December 2026 |
-| Document status | **Draft — Awaiting Explicit User Approvals** |
+| Document status | **Draft — Partial Explicit Approvals Recorded; Schema Not Frozen** |
 | Target file | `docs/system-design/04-database-design/02-schema-approval-decisions.md` |
 | Companion document | `docs/system-design/04-database-design/01-schema-reconciliation.md` |
-| Approval boundary | Dokumen ini hanya mencatat keputusan yang disetujui secara eksplisit oleh pengguna. Belum ada persetujuan final untuk membekukan schema atau memulai migration. |
+| Approval boundary | Dokumen ini mencatat keputusan implementasi yang disetujui secara eksplisit oleh pemilik proyek. Keputusan lain tetap Pending. Belum ada persetujuan final untuk membekukan schema atau memulai migration. |
 
 **Pernyataan batasan:** Dokumen ini adalah artefak desain untuk prototype pembelajaran, bukan SOP, kebijakan, spesifikasi resmi, atau representasi sistem PT Indonesia Comnets Plus/PLN Icon Plus. Gunakan hanya data dummy/sintetis untuk pengujian dan demo.
 
-**Pernyataan integritas keputusan:** Dokumen ini **tidak mengubah status BDL**. Status `Accepted`, `Proposed`, `Open`, `Deferred`, dan `Unresolved` pada bagian pemisahan status mengikuti sumber resmi (`docs/03-business-decision-log.md`, `docs/01-business-requirements-analysis.md`, dan `01-schema-reconciliation.md`). Persetujuan eksplisit pengguna akan dicatat terpisah dari status BDL.
+**Pernyataan integritas keputusan:** Dokumen ini **tidak mengubah status BDL**. Status `Accepted`, `Proposed`, `Open`, `Deferred`, dan `Unresolved` pada sumber resmi (`docs/03-business-decision-log.md`, `docs/01-business-requirements-analysis.md`, `docs/04-software-requirements-specification.md`, dan `01-schema-reconciliation.md`) tetap dipertahankan. Persetujuan eksplisit pemilik proyek pada dokumen ini dicatat sebagai **keputusan implementasi MVP eksplisit**, bukan perubahan status BDL otomatis.
 
 ---
 
 ## 1. Explicit User Approvals Recorded
 
-**Hasil pemeriksaan percakapan:** sampai dokumen ini dibuat, **belum ada ID keputusan yang disetujui secara eksplisit oleh pengguna**.
+Persetujuan berikut dicatat sebagai **keputusan implementasi eksplisit pemilik proyek** pada 02 December 2026. Persetujuan ini **tidak** mengubah BRA, RTA, BDL, SRS, AGENTS.md, atau artefak System Design sebelumnya.
 
-| Decision ID | User explicit approval | Final design choice | Reason/justification from user | Affected tables | Affected fields | Affected constraints/indexes | Affected migration impact | Status pencatatan |
-|---|---|---|---|---|---|---|---|---|
-| — | None recorded | — | — | — | — | — | — | No final approvals to record |
+| Decision ID | Source status | User explicit approval | Final MVP implementation decision | Reason/justification (explicit owner decision) | Affected tables | Affected fields | Affected constraints/indexes | Affected migration impact | Implementation boundary |
+|---|---|---|---|---|---|---|---|---|---|
+| D-T05 | Proposed (BDL) | **Approved for MVP implementation** | Custom RBAC Laravel tanpa package authorization eksternal. Gunakan tabel `roles`, `permissions`, pivot `role_user`, pivot `permission_role`. Authentication via Laravel Middleware. Authorization via Policies dan Gates. Pemeriksaan permission wajib dilakukan di backend. UI hiding bukan pengganti backend authorization. | Menetapkan arsitektur RBAC MVP yang dapat diimplementasikan secara terkontrol sambil menjaga otorisasi backend. | `users` (existing), `roles`, `permissions`, `role_user`, `permission_role` | `roles.id,name,created_at,updated_at`; `permissions.id,name,created_at,updated_at`; `role_user.role_id,user_id`; `permission_role.permission_id,role_id` | PK `id` pada `roles/permissions`; UNIQUE `roles.name`, `permissions.name`; composite PK `(role_id,user_id)` dan `(permission_id,role_id)`; FK pivots ke `users/roles/permissions`; index pendukung FK | Batch 01 RBAC: 4 migration aplikasi setelah migration Laravel `users` existing; tidak ada second users table | **BDL status tetap Proposed**. Jangan menyimpulkan keputusan lain otomatis Accepted. |
+| UD-03 | Unresolved reference (bukan Decision ID resmi BDL) | **Approved for MVP implementation boundary: DEFAULT DENY** | Warehouse Operator dapat menyiapkan Draft sesuai haknya. Warehouse Operator **tidak memperoleh hak posting**. Jangan memberikan permission post kepada Warehouse Operator. Inventory Administrator dapat melakukan posting sesuai matriks kewenangan yang telah dirancang. Jangan mengarang/menambahkan role Super Admin. | Menetapkan batas implementasi MVP agar tidak mengasumsikan hak posting WO yang belum final di bisnis. | `roles`, `permissions`, `role_user`, `permission_role` (assignment/policy scope; bukan tabel baru) | Tidak ada field baru | Tidak ada constraint baru; **tidak ada assignment/grant permission posting ke role Warehouse Operator** | Tidak ada migration tambahan; berdampak pada seeder/permission assignment/policy yang akan dibuat nanti setelah gate implementasi terpenuhi | **UD-03 tetap Unresolved di BDL**. Ini batas implementasi MVP saja, bukan keputusan bisnis final. |
+| SD-11 | Terkunci UD-03 (schema decision) | **Approved as MVP implementation guard** | Tidak ada posting grant untuk Warehouse Operator. Tidak ada assignment permission posting kepada Warehouse Operator. Tidak membuat kolom atau mekanisme khusus untuk mengatasi UD-03 yang belum final. Pertahankan struktur RBAC generik. | Mencegah workaround schema/policy yang mengunci asumsi bisnis belum final. | `roles`, `permissions`, `role_user`, `permission_role` | Tidak ada field baru | Tidak ada constraint/index/kolom khusus WO posting override | Tidak ada migration tambahan; guard berlaku untuk Batch 01 dan batch berikutnya | Guard aktif selama UD-03 belum final. Tidak mengubah status BDL/UD-03. |
 
-**Aturan yang diterapkan:** Tidak ada keputusan yang belum disetujui pengguna dicatat sebagai keputusan final.
+**Aturan yang diterapkan:**
+
+- Hanya D-T05, UD-03 (batas MVP), dan SD-11 (guard MVP) yang dicatat sebagai persetujuan eksplisit di atas.
+- Tidak ada keputusan lain yang disimpulkan Accepted.
+- Semua keputusan lain yang masih Pending tetap Pending.
+- Tidak ada migration, model, factory, seeder, controller, service, config, `.env`, atau perintah database dijalankan oleh pembaruan dokumen ini.
 
 ---
 
 ## 2. Pending Approval Register
 
-Semua ID di bawah ini **Pending Approval** karena belum ada persetujuan eksplisit pengguna dalam percakapan. Kolom "Proposed value" adalah **usulan/rekomendasi dari rekonsiliasi**, bukan keputusan final.
+Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit di Bagian 1. Kolom "Proposed value" adalah **usulan/rekomendasi dari rekonsiliasi**, bukan keputusan final.
 
 ### 2.1 Business Decisions (BDL)
 
@@ -64,10 +71,10 @@ Semua ID di bawah ini **Pending Approval** karena belum ada persetujuan eksplisi
 | Decision ID | Source status (BDL) | Problem | Proposed value (not final) | Reason (from reconciliation/BDL) | Affected tables | Affected fields | Constraints/indexes | Migration impact | Approval state |
 |---|---|---|---|---|---|---|---|---|---|
 | D-T01 | Proposed | Timezone Asia/Jakarta vs UTC config. | Asia/Jakarta setelah approval; config change terpisah. | RULE-028. | `inventory_documents`, `stock_movements`, `stock_opname_sessions`, `audit_logs` | `posted_at`, `occurred_at`, `snapshot_at` | Konsistensi waktu; app/config policy | Tidak ubah tipe kolom; pengaruh default/tes | **Pending Approval** |
-| D-T02 | **Accepted** | PHP minimum 8.3 vs composer `^8.2`. | PHP 8.3 (sudah Accepted). | D-T02 Accepted di BDL. | — | — | — | Tidak ada migration schema; alignment file saat implementasi disetujui | **Pending Approval for implementation alignment only** |
-| D-T03 | **Accepted** | Blade+Bootstrap 5 vs Tailwind scaffold. | Blade + Bootstrap 5 (sudah Accepted). | D-T03 Accepted di BDL. | — | — | — | Tidak ada migration schema | **Pending Approval for implementation alignment only** |
+| D-T02 | **Accepted** | PHP minimum 8.3 vs composer `^8.2`. | PHP 8.3 (sudah Accepted). | D-T02 Accepted di BDL. | — | — | — | Tidak ada migration schema; alignment file saat implementasi disetujui | **Accepted in BDL; implementation alignment pending** |
+| D-T03 | **Accepted** | Blade+Bootstrap 5 vs Tailwind scaffold. | Blade + Bootstrap 5 (sudah Accepted). | D-T03 Accepted di BDL. | — | — | — | Tidak ada migration schema | **Accepted in BDL; implementation alignment pending** |
 | D-T04 | Proposed | DB test terpisah. | DB test terpisah + `RefreshDatabase`. | Hindari merusak data demo. | Test environment only | — | — | Tidak ubah schema produksi | **Pending Approval** |
-| D-T05 | Proposed | Strategi RBAC. | Middleware + Policy/Gate. | NFR-SEC-002, RULE-011. | `roles`, `permissions`, `role_user`, `permission_role`, `users` | role/permission names, pivot FKs | UNIQUE names, composite PK pivots, FKs | 4 migration auth setelah `users` | **Pending Approval** |
+| D-T05 | Proposed (BDL) | Strategi RBAC. | Custom RBAC Laravel, roles/permissions/pivots, Middleware + Policies/Gates, backend enforcement. | NFR-SEC-002, RULE-011; disetujui eksplisit pemilik proyek untuk MVP. | `roles`, `permissions`, `role_user`, `permission_role`, `users` | role/permission names, pivot FKs | UNIQUE names, composite PK pivots, FKs | 4 migration auth setelah `users` | **Approved for MVP implementation (explicit owner decision); BDL status unchanged** |
 | D-T06 | Proposed | Atomicity/concurrency posting. | DB transaction + validasi saldo + row lock. | RULE-027, RISK-04/06. | `inventory_documents`, `inventory_document_items`, `inventory_document_item_serials`, `stock_movements`, `stock_balances`, `serial_numbers`, `audit_logs` | status/balance/movement fields | FK, CHECK `quantity_on_hand >= 0`, indexes | Constraint/index pada migration transaksi/ledger | **Pending Approval** |
 | D-T07 | Proposed | Backup/restore runbook. | Runbook backup/restore + daftar versi runtime. | NFR-OPS-001/COMP-001/DOC-001. | — | — | — | Tidak ada migration schema | **Pending Approval** |
 | D-T08 | Proposed | Change control ID requirement/gap. | Ajukan change control BRA sebelum menambah/revisi ID. | AGENTS.md; cegah requirement diam-diam. | Dokumentasi (jika disetujui) | — | — | Tidak ada migration schema | **Pending Approval** |
@@ -76,7 +83,7 @@ Semua ID di bawah ini **Pending Approval** karena belum ada persetujuan eksplisi
 
 | Decision ID | Source status | Problem | Proposed value (not final) | Reason (from reconciliation/BDL) | Affected tables | Affected fields | Constraints/indexes | Migration impact | Approval state |
 |---|---|---|---|---|---|---|---|---|---|
-| UD-03 | **Unresolved reference** (bukan Decision ID resmi BDL) | Hak posting Warehouse Operator belum final. | Default tidak; jangan seed grant posting WO. | BRA §12: "Sesuai permission; default tidak". | `roles`, `permissions`, `permission_role`, `role_user` (seeder/policy, bukan schema baru) | Tidak ada kolom baru | Tidak ada grant WO | Tidak ada migration schema; seeder/policy ditunda | **Pending Approval / Do Not Implement** |
+| UD-03 | **Unresolved reference** (bukan Decision ID resmi BDL) | Hak posting Warehouse Operator belum final. | MVP boundary: DEFAULT DENY. WO dapat menyiapkan Draft sesuai haknya; tidak memperoleh hak posting; tidak ada permission post untuk WO; Inventory Administrator dapat posting sesuai matriks; tidak ada role Super Admin. | BRA §12 "Sesuai permission; default tidak"; disetujui eksplisit pemilik proyek sebagai batas implementasi MVP. | `roles`, `permissions`, `permission_role`, `role_user` (assignment/policy scope; bukan schema baru) | Tidak ada kolom baru | Tidak ada grant/assignment permission posting ke Warehouse Operator | Tidak ada migration tambahan; berdampak pada seeder/policy/permission assignment nanti | **Approved for MVP implementation boundary (explicit owner decision); BDL/source status remains Unresolved** |
 
 ### 2.4 Schema Design Decisions (SD)
 
@@ -92,7 +99,7 @@ Semua ID di bawah ini **Pending Approval** karena belum ada persetujuan eksplisi
 | SD-08 | Open | Representasi cancel Draft. | `deleted_at` Draft-only; no `Cancelled`. | D-B15; hindari state baru. | `inventory_documents` | `deleted_at`, `status` | app guard Draft-only | `create_inventory_documents_table` | **Pending Approval** |
 | SD-09 | Terkunci D-B09 | Concurrency opname. | Tanpa lock dulu; jangan tambah `Locked`. | D-B09 Open. | `stock_opname_sessions` (potensial) | Tidak ada lock fields | Tidak ada lock/status tambahan | Tidak ada migration | **Pending Approval / Do Not Implement (locked by D-B09)** |
 | SD-10 | Terkunci D-B16 | Retensi audit. | Tanpa purge/retention. | D-B16 Open. | `audit_logs` (potensial) | Tidak ada retention fields | Tidak ada purge job/constraint | Tidak ada migration | **Pending Approval / Do Not Implement (locked by D-B16)** |
-| SD-11 | Terkunci UD-03 | Hak posting WO. | Default tidak; jangan seed grant. | UD-03 unresolved. | `roles`, `permissions`, pivot/seeder | Tidak ada kolom baru | Tidak ada grant WO | Tidak ada migration | **Pending Approval / Do Not Implement (locked by UD-03)** |
+| SD-11 | Terkunci UD-03 (schema decision) | Hak posting WO belum final; cegah workaround schema. | MVP guard: tidak ada posting grant untuk WO; tidak ada assignment permission posting ke WO; tidak ada kolom/mekanisme khusus untuk mengatasi UD-03; struktur RBAC generik dipertahankan. | Disetujui eksplisit pemilik proyek sebagai guard implementasi MVP. | `roles`, `permissions`, `role_user`, `permission_role` | Tidak ada field baru | Tidak ada constraint/index/kolom khusus WO posting override | Tidak ada migration tambahan; guard berlaku untuk Batch 01+ | **Approved as MVP implementation guard (explicit owner decision); UD-03/BDL status unchanged** |
 | SD-12 | Open | Uniqueness detail opname dengan `serial_number_id NULL`. | Satu baris per `(session,item)` non-serialized; per `(session,serial)` serialized; implementasi MySQL ditegaskan saat migration. | MySQL NULL uniqueness behavior. | `stock_opname_details` | `session_id`, `item_id`, `serial_number_id` | unique/index strategy eksplisit | `create_stock_opname_details_table` | **Pending Approval** |
 | SD-13 | Perlu konfirmasi | CHECK `quantity_on_hand >= 0`. | DB CHECK + validasi aplikasi. | RULE-014; butuh konfirmasi MySQL. | `stock_balances` | `quantity_on_hand` | CHECK `quantity_on_hand >= 0` | `create_stock_balances_table` | **Pending Approval** |
 | SD-14 | Open | Audit polymorphic vs explicit `document_id`. | Keduanya dengan prioritas jelas. | Kebutuhan audit objek umum dan dokumen. | `audit_logs`, `inventory_documents` | `auditable_type`, `auditable_id`, `document_id` | composite index auditable, FK nullable document_id | `create_audit_logs_table` | **Pending Approval** |
@@ -111,15 +118,16 @@ Semua ID di bawah ini **Pending Approval** karena belum ada persetujuan eksplisi
 
 | ID | Source status | User explicit approval in this doc | Note |
 |---|---|---|---|
-| D-T02 | Accepted | Not recorded | PHP minimum 8.3; `composer.json` alignment pending implementation decision. |
-| D-T03 | Accepted | Not recorded | Blade + Bootstrap 5; scaffold alignment pending implementation decision. |
+| D-T02 | Accepted | Not recorded as new approval | PHP minimum 8.3; `composer.json` alignment pending implementation decision. |
+| D-T03 | Accepted | Not recorded as new approval | Blade + Bootstrap 5; scaffold alignment pending implementation decision. |
 
 ### 3.2 Proposed (source: BDL)
 
-| ID | Source status | User explicit approval in this doc |
-|---|---|---|
-| D-B01, D-B02, D-B03, D-B04, D-B05, D-B06, D-B07, D-B08, D-B10, D-B13, D-B14, D-B15 | Proposed | Not recorded / Pending Approval |
-| D-T01, D-T04, D-T05, D-T06, D-T07, D-T08 | Proposed | Not recorded / Pending Approval |
+| ID | Source status | User explicit approval in this doc | Note |
+|---|---|---|---|
+| D-B01, D-B02, D-B03, D-B04, D-B05, D-B06, D-B07, D-B08, D-B10, D-B13, D-B14, D-B15 | Proposed | Not recorded / Pending Approval | — |
+| D-T01, D-T04, D-T06, D-T07, D-T08 | Proposed | Not recorded / Pending Approval | — |
+| D-T05 | Proposed | **Approved for MVP implementation (explicit owner decision)** | **BDL status remains Proposed**; no automatic status change. |
 
 ### 3.3 Open (source: BDL)
 
@@ -140,7 +148,7 @@ Semua ID di bawah ini **Pending Approval** karena belum ada persetujuan eksplisi
 
 | ID | Source status | User explicit approval in this doc | Implementation guard |
 |---|---|---|---|
-| UD-03 | Unresolved reference, bukan Decision ID resmi BDL | Not recorded | **Do not implement** Warehouse Operator posting grant; default not granted. |
+| UD-03 | Unresolved reference, bukan Decision ID resmi BDL | **Approved for MVP implementation boundary: DEFAULT DENY (explicit owner decision)** | **UD-03 remains Unresolved in BDL**. Do not grant posting to Warehouse Operator; do not add Super Admin; do not create special workaround mechanism. |
 
 ### 3.6 Schema Design Decisions (source: 01-schema-reconciliation.md)
 
@@ -150,7 +158,7 @@ Semua ID di bawah ini **Pending Approval** karena belum ada persetujuan eksplisi
 | SD-13 | Perlu konfirmasi | Not recorded / Pending Approval |
 | SD-09 | Terkunci D-B09 | Not recorded / Do Not Implement |
 | SD-10 | Terkunci D-B16 | Not recorded / Do Not Implement |
-| SD-11 | Terkunci UD-03 | Not recorded / Do Not Implement |
+| SD-11 | Terkunci UD-03 | **Approved as MVP implementation guard (explicit owner decision)**; UD-03/BDL status unchanged |
 | GAP-ADD-01 | Outstanding | Not recorded / Pending Approval |
 
 ---
@@ -166,20 +174,20 @@ Semua ID di bawah ini **Pending Approval** karena belum ada persetujuan eksplisi
 | `stock_movements`/`stock_balances` dependency preserved | OK | `stock_balances.last_movement_id` nullable FK to `stock_movements`; no reverse FK. |
 | `inventory_documents.corrects_document_id` preserved | OK | Self-reference retained. |
 | `locations.parent_id` preserved | OK | Self-reference retained. |
-| BDL statuses unchanged | OK | No Proposed/Open/Deferred/Accepted status modified. |
-| D-B09/D-B16/UD-03 guards preserved | OK | No lock, no audit retention/purge, no WO posting grant. |
-| No unapproved final decisions recorded | OK | All decision IDs recorded as Pending Approval; explicit approval list is empty. |
+| BDL statuses unchanged | OK | No Proposed/Open/Deferred/Accepted/Unresolved source status modified. |
+| D-B09/D-B16/UD-03 guards preserved | OK | No lock, no audit retention/purge, no WO posting grant, no Super Admin role, no UD-03 workaround mechanism. |
+| Only explicitly approved items recorded as approved | OK | Approved: D-T05 (MVP implementation), UD-03 (MVP boundary), SD-11 (MVP guard). All others Pending/unchanged. |
 
 ---
 
 ## 5. Approval Gate
 
-Dokumen ini **tidak** membekukan schema. Sebelum Phase 02 Database Implementation dimulai, pengguna harus memberikan persetujuan eksplisit per ID yang diperlukan. Setelah persetujuan diberikan, dokumen ini harus diperbarui untuk mencatat:
+Dokumen ini **tidak** membekukan schema. Persetujuan eksplisit yang ada saat ini mencakup **D-T05, batas MVP UD-03, dan guard SD-11** saja. Sebelum implementasi database dimulai, gate tetap berlaku:
 
-1. ID yang disetujui eksplisit.
-2. Nilai final yang dipilih.
-3. Alasan keputusan pengguna.
-4. Dampak tabel/field/constraint/migration final.
-5. ID yang masih Pending Approval.
+1. Gunakan hanya persetujuan eksplisit yang tercatat di dokumen ini.
+2. Jangan mengubah status BDL secara otomatis.
+3. Jangan mengimplementasikan location lock (D-B09), audit retention/purge (D-B16), WO posting grant (UD-03), state `Cancelled` final, atau fitur Deferred (D-B11, D-B12, D-B17).
+4. Jangan membuat migration/model/factory/seeder/controller/service/config change/`.env` change sebelum instruksi implementasi eksplisit berikutnya.
+5. Perbarui dokumen ini jika ada persetujuan eksplisit tambahan.
 
 Tidak ada migration, model, factory, seeder, source code, config, `.env`, atau perintah database yang dijalankan oleh dokumen ini.
