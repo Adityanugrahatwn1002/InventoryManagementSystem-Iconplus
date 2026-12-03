@@ -8,8 +8,8 @@
 | Project | InventoryManagementSystem-Iconplus |
 | Phase | 02 — Database Implementation |
 | Current task | Schema Finalization Before Migration |
-| Version | 0.2 |
-| Date | 02 December 2026 |
+| Version | 0.3 |
+| Date | 03 December 2026 |
 | Document status | **Draft — Partial Explicit Approvals Recorded; Schema Not Frozen** |
 | Target file | `docs/system-design/04-database-design/02-schema-approval-decisions.md` |
 | Companion document | `docs/system-design/04-database-design/01-schema-reconciliation.md` |
@@ -23,19 +23,21 @@
 
 ## 1. Explicit User Approvals Recorded
 
-Persetujuan berikut dicatat sebagai **keputusan implementasi eksplisit pemilik proyek** pada 02 December 2026. Persetujuan ini **tidak** mengubah BRA, RTA, BDL, SRS, AGENTS.md, atau artefak System Design sebelumnya.
+Persetujuan berikut dicatat sebagai **keputusan implementasi eksplisit pemilik proyek**. Persetujuan ini **tidak** mengubah BRA, RTA, BDL, SRS, AGENTS.md, atau artefak System Design sebelumnya.
 
 | Decision ID | Source status | User explicit approval | Final MVP implementation decision | Reason/justification (explicit owner decision) | Affected tables | Affected fields | Affected constraints/indexes | Affected migration impact | Implementation boundary |
 |---|---|---|---|---|---|---|---|---|---|
-| D-T05 | Proposed (BDL) | **Approved for MVP implementation** | Custom RBAC Laravel tanpa package authorization eksternal. Gunakan tabel `roles`, `permissions`, pivot `role_user`, pivot `permission_role`. Authentication via Laravel Middleware. Authorization via Policies dan Gates. Pemeriksaan permission wajib dilakukan di backend. UI hiding bukan pengganti backend authorization. | Menetapkan arsitektur RBAC MVP yang dapat diimplementasikan secara terkontrol sambil menjaga otorisasi backend. | `users` (existing), `roles`, `permissions`, `role_user`, `permission_role` | `roles.id,name,created_at,updated_at`; `permissions.id,name,created_at,updated_at`; `role_user.role_id,user_id`; `permission_role.permission_id,role_id` | PK `id` pada `roles/permissions`; UNIQUE `roles.name`, `permissions.name`; composite PK `(role_id,user_id)` dan `(permission_id,role_id)`; FK pivots ke `users/roles/permissions`; index pendukung FK | Batch 01 RBAC: 4 migration aplikasi setelah migration Laravel `users` existing; tidak ada second users table | **BDL status tetap Proposed**. Jangan menyimpulkan keputusan lain otomatis Accepted. |
-| UD-03 | Unresolved reference (bukan Decision ID resmi BDL) | **Approved for MVP implementation boundary: DEFAULT DENY** | Warehouse Operator dapat menyiapkan Draft sesuai haknya. Warehouse Operator **tidak memperoleh hak posting**. Jangan memberikan permission post kepada Warehouse Operator. Inventory Administrator dapat melakukan posting sesuai matriks kewenangan yang telah dirancang. Jangan mengarang/menambahkan role Super Admin. | Menetapkan batas implementasi MVP agar tidak mengasumsikan hak posting WO yang belum final di bisnis. | `roles`, `permissions`, `role_user`, `permission_role` (assignment/policy scope; bukan tabel baru) | Tidak ada field baru | Tidak ada constraint baru; **tidak ada assignment/grant permission posting ke role Warehouse Operator** | Tidak ada migration tambahan; berdampak pada seeder/permission assignment/policy yang akan dibuat nanti setelah gate implementasi terpenuhi | **UD-03 tetap Unresolved di BDL**. Ini batas implementasi MVP saja, bukan keputusan bisnis final. |
-| SD-11 | Terkunci UD-03 (schema decision) | **Approved as MVP implementation guard** | Tidak ada posting grant untuk Warehouse Operator. Tidak ada assignment permission posting kepada Warehouse Operator. Tidak membuat kolom atau mekanisme khusus untuk mengatasi UD-03 yang belum final. Pertahankan struktur RBAC generik. | Mencegah workaround schema/policy yang mengunci asumsi bisnis belum final. | `roles`, `permissions`, `role_user`, `permission_role` | Tidak ada field baru | Tidak ada constraint/index/kolom khusus WO posting override | Tidak ada migration tambahan; guard berlaku untuk Batch 01 dan batch berikutnya | Guard aktif selama UD-03 belum final. Tidak mengubah status BDL/UD-03. |
+| D-T05 | Proposed (BDL) | **Approved for MVP implementation** (02 Dec 2026) | Custom RBAC Laravel tanpa package authorization eksternal. Gunakan tabel `roles`, `permissions`, pivot `role_user`, pivot `permission_role`. Authentication via Laravel Middleware. Authorization via Policies dan Gates. Pemeriksaan permission wajib dilakukan di backend. UI hiding bukan pengganti backend authorization. | Menetapkan arsitektur RBAC MVP yang dapat diimplementasikan secara terkontrol sambil menjaga otorisasi backend. | `users` (existing), `roles`, `permissions`, `role_user`, `permission_role` | `roles.id,name,created_at,updated_at`; `permissions.id,name,created_at,updated_at`; `role_user.role_id,user_id`; `permission_role.permission_id,role_id` | PK `id` pada `roles/permissions`; UNIQUE `roles.name`, `permissions.name`; composite PK `(role_id,user_id)` dan `(permission_id,role_id)`; FK pivots ke `users/roles/permissions`; index pendukung FK | Batch 01 RBAC: 4 migration aplikasi setelah migration Laravel `users` existing; tidak ada second users table | **BDL status tetap Proposed**. Jangan menyimpulkan keputusan lain otomatis Accepted. |
+| UD-03 | Unresolved reference (bukan Decision ID resmi BDL) | **Approved for MVP implementation boundary: DEFAULT DENY** (02 Dec 2026) | Warehouse Operator dapat menyiapkan Draft sesuai haknya. Warehouse Operator **tidak memperoleh hak posting**. Jangan memberikan permission post kepada Warehouse Operator. Inventory Administrator dapat melakukan posting sesuai matriks kewenangan yang telah dirancang. Jangan mengarang/menambahkan role Super Admin. | Menetapkan batas implementasi MVP agar tidak mengasumsikan hak posting WO yang belum final di bisnis. | `roles`, `permissions`, `role_user`, `permission_role` (assignment/policy scope; bukan tabel baru) | Tidak ada field baru | Tidak ada constraint baru; **tidak ada assignment/grant permission posting ke role Warehouse Operator** | Tidak ada migration tambahan; berdampak pada seeder/permission assignment/policy yang akan dibuat nanti setelah gate implementasi terpenuhi | **UD-03 tetap Unresolved di BDL**. Ini batas implementasi MVP saja, bukan keputusan bisnis final. |
+| SD-11 | Terkunci UD-03 (schema decision) | **Approved as MVP implementation guard** (02 Dec 2026) | Tidak ada posting grant untuk Warehouse Operator. Tidak ada assignment permission posting kepada Warehouse Operator. Tidak membuat kolom atau mekanisme khusus untuk mengatasi UD-03 yang belum final. Pertahankan struktur RBAC generik. | Mencegah workaround schema/policy yang mengunci asumsi bisnis belum final. | `roles`, `permissions`, `role_user`, `permission_role` | Tidak ada field baru | Tidak ada constraint/index/kolom khusus WO posting override | Tidak ada migration tambahan; guard berlaku untuk Batch 01 dan batch berikutnya | Guard aktif selama UD-03 belum final. Tidak mengubah status BDL/UD-03. |
+| D-B05 | Proposed (BDL) | **Approved for MVP implementation** (03 Dec 2026) | **Option C — Precision per Unit.** Quantity non-serialized mengikuti `units.precision`. Barang serialized wajib menggunakan integer. Serial count harus sama dengan quantity. Negative quantity dilarang. Setiap satuan harus memiliki precision yang ditentukan secara eksplisit. | Menetapkan aturan presisi quantity MVP yang eksplisit untuk menghindari floating point, mismatch serial, dan default precision arbitrer. | `units`, `items`, `inventory_document_items`, `stock_movements`, `stock_balances`, `stock_opname_details` | `units.precision`, semua field quantity/minimum/snapshot/counted/variance/delta pada tabel terdampak | `units.precision` wajib eksplisit; precision range 0-4; serialized quantity integer; serial count = quantity; no negative quantity; validasi quantity berdasarkan `units.precision` | Batch 02: `units.precision` harus dibuat sesuai approval ini. Batch berikutnya: semua kolom quantity/DECIMAL mengikuti SD-01 dan validasi D-B05. | **BDL status tetap Proposed**. Persetujuan ini adalah keputusan implementasi MVP eksplisit; bukan perubahan status BDL otomatis. |
+| SD-01 | Open (reconciliation) | **Approved for MVP implementation** (03 Dec 2026) | Quantity storage menggunakan `DECIMAL(18,4)`. `units.precision` menggunakan `TINYINT UNSIGNED`. Nilai precision yang diperbolehkan adalah 0 sampai 4. Tidak menggunakan default precision arbitrer. Validasi quantity dilakukan berdasarkan `units.precision`. Serialized quantity wajib bilangan bulat. | Menetapkan skala DECIMAL final untuk MVP agar migration quantity konsisten dan tidak berubah setelah implementasi. | `units`, `items`, `inventory_document_items`, `stock_movements`, `stock_balances`, `stock_opname_details` | `units.precision`; quantity/minimum/snapshot/counted/variance/delta columns pada tabel terdampak | `units.precision TINYINT UNSIGNED NOT NULL`, allowed 0-4, no arbitrary default; quantity columns `DECIMAL(18,4)`; app/DB validation sesuai precision; serialized integer | Batch 02: `create_units_table` memakai `units.precision` TINYINT UNSIGNED tanpa default arbitrer. Batch 03+: semua kolom quantity memakai `DECIMAL(18,4)`. | **SD-01 source status di reconciliation tetap Open; D-B05 BDL tetap Proposed**. Persetujuan ini adalah keputusan implementasi MVP eksplisit; bukan perubahan status sumber otomatis. |
 
 **Aturan yang diterapkan:**
 
-- Hanya D-T05, UD-03 (batas MVP), dan SD-11 (guard MVP) yang dicatat sebagai persetujuan eksplisit di atas.
+- Hanya D-T05, UD-03 (batas MVP), SD-11 (guard MVP), D-B05, dan SD-01 yang dicatat sebagai persetujuan eksplisit di atas.
 - Tidak ada keputusan lain yang disimpulkan Accepted.
-- Semua keputusan lain yang masih Pending tetap Pending.
+- Semua keputusan lain yang masih Pending tetap Pending, kecuali status sumber yang memang sudah Accepted/Open/Deferred/Unresolved.
 - Tidak ada migration, model, factory, seeder, controller, service, config, `.env`, atau perintah database dijalankan oleh pembaruan dokumen ini.
 
 ---
@@ -52,7 +54,7 @@ Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit 
 | D-B02 | Proposed | Tidak semua barang perlu serial tracking. | Tracking type per item: `serialized` / `non_serialized`. | Hanya barang tertentu butuh serial; default non-serialized. | `items`, `serial_numbers`, `inventory_document_item_serials` | `items.tracking_type` | Domain/check aplikasi; default `non_serialized` | `create_items_table` | **Pending Approval** |
 | D-B03 | Proposed | Scope keunikan serial number. | Serial unik global untuk MVP. | Menurunkan risiko duplikat/reuse serial. | `serial_numbers` | `serial_number` | UNIQUE global `serial_number` | `create_serial_numbers_table` | **Pending Approval** |
 | D-B04 | Proposed | Kedalaman struktur lokasi. | Warehouse > Area > Rack > Level; Bin future. | Cukup untuk MVP tanpa kompleksitas Bin. | `warehouses`, `locations` | `locations.warehouse_id`, `parent_id`, `type`, `code` | FK `warehouse_id`, self-FK `parent_id`; scope unique code lihat SD-03 | `create_locations_table` | **Pending Approval** |
-| D-B05 | Proposed | Presisi quantity dan aturan serialized integer. | Presisi per satuan; fixed-point DECIMAL; serialized wajib integer. | RULE-005/008; hindari floating point. | `units`, `items`, `inventory_document_items`, `stock_movements`, `stock_balances`, `stock_opname_details` | `units.precision`, semua kolom quantity/minimum/variance | CHECK/app validation; skala final SD-01 | Hampir semua migration domain | **Pending Approval** |
+| D-B05 | Proposed | Presisi quantity dan aturan serialized integer. | **APPROVED (explicit owner decision, 03 Dec 2026): Option C — Precision per Unit.** Quantity non-serialized mengikuti `units.precision`; serialized wajib integer; serial count = quantity; negative quantity dilarang; setiap unit memiliki precision eksplisit. | RULE-005/008; owner approval 03 Dec 2026. | `units`, `items`, `inventory_document_items`, `stock_movements`, `stock_balances`, `stock_opname_details` | `units.precision`, semua kolom quantity/minimum/variance/snapshot/counted/delta | `units.precision` eksplisit, range 0-4, no arbitrary default; serialized integer; serial count = quantity; no negative quantity; quantity validation by `units.precision` | Batch 02 `units`; semua migration kolom quantity pada batch berikutnya | **Approved for MVP implementation (explicit owner decision); BDL status remains Proposed** |
 | D-B06 | Proposed | Supplier wajib/opsional pada inbound. | Supplier opsional. | Inbound tidak boleh diblokir tanpa supplier. | `inventory_documents`, `suppliers` | `inventory_documents.supplier_id` | FK nullable `supplier_id` | `create_inventory_documents_table` | **Pending Approval** |
 | D-B07 | Proposed | Model persetujuan/posting. | Draft-Posted + permission backend. | Sesuai RULE-010/011 dan ASM-08. | `inventory_documents`, `stock_opname_sessions`, `users` | `status`, `posted_by`, `posted_at` | status guard; posted requires actor/time | `create_inventory_documents_table`, `create_stock_opname_sessions_table` | **Pending Approval** |
 | D-B08 | Proposed | Koreksi transaksi Posted. | Dokumen koreksi terpisah berreferensi; alasan wajib. | RULE-012/026; Posted immutable. | `inventory_documents`, `stock_movements` | `corrects_document_id`, `correction_reason`, `document_type` | self-FK `corrects_document_id`; app validation reason | `create_inventory_documents_table`, `create_stock_movements_table` | **Pending Approval** |
@@ -89,7 +91,7 @@ Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit 
 
 | Decision ID | Source status (reconciliation) | Problem | Proposed value (not final) | Reason (from reconciliation) | Affected tables | Affected fields | Constraints/indexes | Migration impact | Approval state |
 |---|---|---|---|---|---|---|---|---|---|
-| SD-01 | Open | Skala DECIMAL final belum ditetapkan. | Kandidat `DECIMAL(18,4)`; final wajib diputuskan. | D-B05; hindari perubahan tipe setelah migration. | `units`, `items`, `inventory_document_items`, `stock_movements`, `stock_balances`, `stock_opname_details` | `units.precision`, semua quantity/minimum/variance | CHECK/app validation presisi | Semua migration kolom kuantitas | **Pending Approval** |
+| SD-01 | Open | Skala DECIMAL final belum ditetapkan. | **APPROVED (explicit owner decision, 03 Dec 2026):** Quantity storage `DECIMAL(18,4)`. `units.precision` `TINYINT UNSIGNED`. Precision allowed 0-4. No arbitrary default precision. Validate quantity against `units.precision`. Serialized quantity must remain integer. | D-B05; owner approval 03 Dec 2026; hindari perubahan tipe setelah migration. | `units`, `items`, `inventory_document_items`, `stock_movements`, `stock_balances`, `stock_opname_details` | `units.precision`, semua quantity/minimum/snapshot/counted/variance/delta | `units.precision TINYINT UNSIGNED NOT NULL`, allowed 0-4, no arbitrary default; quantity columns `DECIMAL(18,4)`; app/DB validation sesuai precision; serialized integer | Batch 02 `units.precision`; semua migration kolom kuantitas Batch 03+ | **Approved for MVP implementation (explicit owner decision); reconciliation/BDL source status remains unchanged** |
 | SD-02 | Open | Unique `material_number`. | UNIQUE global. | Selaras D-B01 opsi dua field. | `items` | `material_number` | UNIQUE `material_number` | `create_items_table` | **Pending Approval** |
 | SD-03 | Open | Scope unik `locations.code`. | `UNIQUE(warehouse_id, code)`. | Selaras D-B04; kode bisa sama antar gudang berbeda. | `locations` | `warehouse_id`, `code` | UNIQUE composite `(warehouse_id,code)` | `create_locations_table` | **Pending Approval** |
 | SD-04 | Open | Granularity movement serialized. | Satu movement per baris; `serial_number_id` nullable. | Menjaga volume movement sederhana; serial tetap divalidasi via item_serials. | `stock_movements`, `inventory_document_item_serials`, `serial_numbers` | `stock_movements.serial_number_id` | FK nullable, index | `create_stock_movements_table` | **Pending Approval** |
@@ -125,9 +127,10 @@ Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit 
 
 | ID | Source status | User explicit approval in this doc | Note |
 |---|---|---|---|
-| D-B01, D-B02, D-B03, D-B04, D-B05, D-B06, D-B07, D-B08, D-B10, D-B13, D-B14, D-B15 | Proposed | Not recorded / Pending Approval | — |
+| D-B01, D-B02, D-B03, D-B04, D-B06, D-B07, D-B08, D-B10, D-B13, D-B14, D-B15 | Proposed | Not recorded / Pending Approval | — |
 | D-T01, D-T04, D-T06, D-T07, D-T08 | Proposed | Not recorded / Pending Approval | — |
 | D-T05 | Proposed | **Approved for MVP implementation (explicit owner decision)** | **BDL status remains Proposed**; no automatic status change. |
+| D-B05 | Proposed | **Approved for MVP implementation (explicit owner decision)** | **BDL status remains Proposed**; no automatic status change. Option C Precision per Unit; SD-01 approved. |
 
 ### 3.3 Open (source: BDL)
 
@@ -154,7 +157,8 @@ Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit 
 
 | ID | Source status | User explicit approval in this doc |
 |---|---|---|
-| SD-01–SD-08, SD-12, SD-14 | Open | Not recorded / Pending Approval |
+| SD-02–SD-08, SD-12, SD-14 | Open | Not recorded / Pending Approval |
+| SD-01 | Open | **Approved for MVP implementation (explicit owner decision)**; reconciliation/BDL source status remains unchanged |
 | SD-13 | Perlu konfirmasi | Not recorded / Pending Approval |
 | SD-09 | Terkunci D-B09 | Not recorded / Do Not Implement |
 | SD-10 | Terkunci D-B16 | Not recorded / Do Not Implement |
@@ -176,18 +180,20 @@ Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit 
 | `locations.parent_id` preserved | OK | Self-reference retained. |
 | BDL statuses unchanged | OK | No Proposed/Open/Deferred/Accepted/Unresolved source status modified. |
 | D-B09/D-B16/UD-03 guards preserved | OK | No lock, no audit retention/purge, no WO posting grant, no Super Admin role, no UD-03 workaround mechanism. |
-| Only explicitly approved items recorded as approved | OK | Approved: D-T05 (MVP implementation), UD-03 (MVP boundary), SD-11 (MVP guard). All others Pending/unchanged. |
+| D-B05/SD-01 owner approval recorded | OK | D-B05 (Option C Precision per Unit) and SD-01 (DECIMAL(18,4), `units.precision` TINYINT UNSIGNED 0-4, no arbitrary default, serialized integer) recorded as explicit owner MVP implementation approvals; BDL/reconciliation source statuses unchanged. |
+| Only explicitly approved items recorded as approved | OK | Approved: D-T05 (MVP implementation), UD-03 (MVP boundary), SD-11 (MVP guard), D-B05 (MVP implementation), SD-01 (MVP implementation). All others Pending/unchanged by this record. |
 
 ---
 
 ## 5. Approval Gate
 
-Dokumen ini **tidak** membekukan schema. Persetujuan eksplisit yang ada saat ini mencakup **D-T05, batas MVP UD-03, dan guard SD-11** saja. Sebelum implementasi database dimulai, gate tetap berlaku:
+Dokumen ini **tidak** membekukan schema. Persetujuan eksplisit yang ada saat ini mencakup **D-T05, batas MVP UD-03, guard SD-11, D-B05, dan SD-01** saja. Sebelum implementasi database dimulai, gate tetap berlaku:
 
 1. Gunakan hanya persetujuan eksplisit yang tercatat di dokumen ini.
 2. Jangan mengubah status BDL secara otomatis.
 3. Jangan mengimplementasikan location lock (D-B09), audit retention/purge (D-B16), WO posting grant (UD-03), state `Cancelled` final, atau fitur Deferred (D-B11, D-B12, D-B17).
-4. Jangan membuat migration/model/factory/seeder/controller/service/config change/`.env` change sebelum instruksi implementasi eksplisit berikutnya.
-5. Perbarui dokumen ini jika ada persetujuan eksplisit tambahan.
+4. D-B05/SD-01 sudah disetujui eksplisit untuk MVP implementation: gunakan Option C Precision per Unit, `DECIMAL(18,4)`, `units.precision TINYINT UNSIGNED` range 0-4, no arbitrary default, quantity validation by `units.precision`, serialized integer, serial count = quantity, no negative quantity. Tetap tunggu instruksi implementasi eksplisit sebelum membuat migration.
+5. Jangan membuat migration/model/factory/seeder/controller/service/config change/`.env` change sebelum instruksi implementasi eksplisit berikutnya.
+6. Perbarui dokumen ini jika ada persetujuan eksplisit tambahan.
 
 Tidak ada migration, model, factory, seeder, source code, config, `.env`, atau perintah database yang dijalankan oleh dokumen ini.
