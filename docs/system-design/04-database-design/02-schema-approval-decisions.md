@@ -8,16 +8,19 @@
 | Project | InventoryManagementSystem-Iconplus |
 | Phase | 02 — Database Implementation |
 | Current task | Schema Finalization Before Migration |
-| Version | 0.7 |
+| Version | 0.8 |
 | Date | 07 December 2026 |
+| Previous version | 0.7 (Batch 06 Stock Balances approvals) |
 | Document status | **Draft — Partial Explicit Approvals Recorded; Schema Not Frozen** |
 | Target file | `docs/system-design/04-database-design/02-schema-approval-decisions.md` |
 | Companion document | `docs/system-design/04-database-design/01-schema-reconciliation.md` |
-| Approval boundary | Dokumen ini mencatat keputusan implementasi yang disetujui secara eksplisit oleh pemilik proyek. Keputusan lain tetap Pending. Belum ada persetujuan final untuk membekukan schema atau memulai migration. Batch 06 Stock Balances approvals recorded (07 December 2026); migration not yet implemented. |
+| Approval boundary | Dokumen ini mencatat keputusan implementasi yang disetujui secara eksplisit oleh pemilik proyek. Keputusan lain tetap Pending. Belum ada persetujuan final untuk membekukan schema atau memulai migration. Batch 06 Stock Balances approvals recorded (07 December 2026); Batch 07 Stock Opname & Audit approvals recorded (07 December 2026); neither migration is implemented by this record. |
 
 **Pernyataan batasan:** Dokumen ini adalah artefak desain untuk prototype pembelajaran, bukan SOP, kebijakan, spesifikasi resmi, atau representasi sistem PT Indonesia Comnets Plus/PLN Icon Plus. Gunakan hanya data dummy/sintetis untuk pengujian dan demo.
 
 **Pernyataan integritas keputusan:** Dokumen ini **tidak mengubah status BDL**. Status `Accepted`, `Proposed`, `Open`, `Deferred`, dan `Unresolved` pada sumber resmi (`docs/03-business-decision-log.md`, `docs/01-business-requirements-analysis.md`, `docs/04-software-requirements-specification.md`, dan `01-schema-reconciliation.md`) tetap dipertahankan. Persetujuan eksplisit pemilik proyek pada dokumen ini dicatat sebagai **keputusan implementasi MVP eksplisit**, bukan perubahan status BDL otomatis.
+
+**Riwayat versi:** v0.7 — Batch 06 Stock Balances approvals. v0.8 (07 December 2026) — Batch 07 Stock Opname & Audit approvals recorded; seluruh catatan persetujuan dan guard Batch 01–06 dipertahankan tanpa perubahan.
 
 ---
 
@@ -52,17 +55,17 @@ Persetujuan berikut dicatat sebagai **keputusan implementasi eksplisit pemilik p
 
 **Aturan yang diterapkan:**
 
-- Hanya D-T05, UD-03 (batas MVP), SD-11 (guard MVP), D-B05, SD-01, D-B01, D-B02, D-B03, D-B04, D-B06, D-B07, D-B08, D-B10, D-B14, D-B15, SD-02, SD-03, SD-05, SD-06, SD-07, SD-08, FK-POL-01, FK-POL-02, DOC-DOM-01, DOC-DOM-02, dan BND-04-01..04 yang dicatat sebagai persetujuan eksplisit di atas.
+- Hanya D-T05, UD-03 (batas MVP), SD-11 (guard MVP), D-B05, SD-01, D-B01, D-B02, D-B03, D-B04, D-B06, D-B07, D-B08, D-B10, D-B14, D-B15, SD-02, SD-03, SD-04, SD-05, SD-06, SD-07, SD-08, GAP-ADD-01 (Batch 05 boundary), FK-POL-01, FK-POL-02, FK-POL-03, DOC-DOM-01, DOC-DOM-02, BND-04-01..04, B05-DOM-01, BND-05-01, B05-TS-01, B05-LEDGER-01, serta persetujuan Batch 06 dan Batch 07 di §2.12–§2.13 yang dicatat sebagai persetujuan eksplisit.
 - Tidak ada keputusan lain yang disimpulkan Accepted.
 - Semua keputusan lain yang masih Pending tetap Pending, kecuali status sumber yang memang sudah Accepted/Open/Deferred/Unresolved.
-- D-B09/D-B16 tetap Open dan dilarang diimplementasikan. D-B11/D-B12/D-B17 tetap Deferred. UD-03/SD-11 guard tetap berlaku.
+- D-B09/D-B16 tetap Open dan dilarang diimplementasikan. D-B11/D-B12/D-B17 tetap Deferred. UD-03/SD-11 guard tetap berlaku. D-T01 tetap Proposed.
 - Tidak ada migration, model, factory, seeder, controller, service, config, `.env`, atau perintah database dijalankan oleh pembaruan dokumen ini.
 
 ---
 
 ## 2. Pending Approval Register
 
-Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit di Bagian 1. Kolom "Proposed value" adalah **usulan/rekomendasi dari rekonsiliasi**, bukan keputusan final.
+Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit di Bagian 1 dan sub-bagian persetujuan Batch 05, Batch 06, serta Batch 07. Kolom "Proposed value" adalah **usulan/rekomendasi dari rekonsiliasi**, bukan keputusan final.
 
 ### 2.1 Business Decisions (BDL)
 
@@ -139,15 +142,15 @@ Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit 
 | SD-09 | Terkunci D-B09 | Concurrency opname. | Tanpa lock dulu; jangan tambah `Locked`. | D-B09 Open. | `stock_opname_sessions` (potensial) | Tidak ada lock fields | Tidak ada lock/status tambahan | Tidak ada migration | **Pending Approval / Do Not Implement (locked by D-B09)** |
 | SD-10 | Terkunci D-B16 | Retensi audit. | Tanpa purge/retention. | D-B16 Open. | `audit_logs` (potensial) | Tidak ada retention fields | Tidak ada purge job/constraint | Tidak ada migration | **Pending Approval / Do Not Implement (locked by D-B16)** |
 | SD-11 | Terkunci UD-03 (schema decision) | Hak posting WO belum final; cegah workaround schema. | MVP guard: tidak ada posting grant untuk WO; tidak ada assignment permission posting ke WO; tidak ada kolom/mekanisme khusus untuk mengatasi UD-03; struktur RBAC generik dipertahankan. | Disetujui eksplisit pemilik proyek sebagai guard implementasi MVP. | `roles`, `permissions`, `role_user`, `permission_role` | Tidak ada field baru | Tidak ada constraint/index/kolom khusus WO posting override | Tidak ada migration tambahan; guard berlaku untuk Batch 01+ | **Approved as MVP implementation guard (explicit owner decision); UD-03/BDL status unchanged** |
-| SD-12 | Open | Uniqueness detail opname dengan `serial_number_id NULL`. | Satu baris per `(session,item)` non-serialized; per `(session,serial)` serialized; implementasi MySQL ditegaskan saat migration. | MySQL NULL uniqueness behavior. | `stock_opname_details` | `session_id`, `item_id`, `serial_number_id` | unique/index strategy eksplisit | `create_stock_opname_details_table` | **Pending Approval** |
+| SD-12 | Open | Uniqueness detail opname dengan `serial_number_id NULL`. | **APPROVED for MVP implementation (explicit owner decision, 07 Dec 2026):** generated stored `serial_number_key = COALESCE(serial_number_id, 0)` plus `UNIQUE (session_id, item_id, serial_number_key)`; see B07-UNQ-01. | MySQL NULL uniqueness behavior; mencegah duplikasi baris non-serialized. | `stock_opname_details` | `session_id`, `item_id`, `serial_number_id`, `serial_number_key` | generated stored column; composite UNIQUE `stock_opname_details_session_item_serial_unique`; no competing unique constraint | `create_stock_opname_details_table` | **Approved for MVP implementation (explicit owner decision); reconciliation source status remains Open** |
 | SD-13 | Perlu konfirmasi | CHECK `quantity_on_hand >= 0`. | **APPROVED for MVP implementation (explicit owner decision, 07 Dec 2026):** `quantity_on_hand DECIMAL(18,4) NOT NULL DEFAULT 0.0000`; named CHECK `stock_balances_quantity_on_hand_non_negative_check` requiring `quantity_on_hand >= 0`; backend/service validation also required. MySQL 8.0.16+ required for enforced CHECK constraints; runtime enforcement not yet verified. | RULE-014; butuh konfirmasi MySQL. | `stock_balances` | `quantity_on_hand` | Named CHECK `stock_balances_quantity_on_hand_non_negative_check` (`quantity_on_hand >= 0`); DECIMAL(18,4) NOT NULL DEFAULT 0.0000 | `create_stock_balances_table` | **Approved for MVP implementation (explicit owner decision); reconciliation source status remains unchanged; runtime enforcement not verified** |
-| SD-14 | Open | Audit polymorphic vs explicit `document_id`. | Keduanya dengan prioritas jelas. | Kebutuhan audit objek umum dan dokumen. | `audit_logs`, `inventory_documents` | `auditable_type`, `auditable_id`, `document_id` | composite index auditable, FK nullable document_id | `create_audit_logs_table` | **Pending Approval** |
+| SD-14 | Open | Audit polymorphic vs explicit `document_id`. | **APPROVED for MVP implementation (explicit owner decision, 07 Dec 2026):** polymorphic-only audit reference (`auditable_type`, `auditable_id`); no `document_id`; see B07-REF-01. | Kebutuhan audit objek umum (dokumen, master, sesi opname) tanpa dua sumber referensi yang bersaing. | `audit_logs` | `auditable_type`, `auditable_id` | composite index `(auditable_type, auditable_id)`; no polymorphic target FK; no `document_id` | `create_audit_logs_table` | **Approved for MVP implementation (explicit owner decision); reconciliation source status remains Open** |
 
 ### 2.5 Additional Technical Gap
 
 | Gap ID | Source status | Problem | Proposed value (not final) | Affected tables | Affected fields | Constraints/indexes | Migration impact | Approval state |
 |---|---|---|---|---|---|---|---|---|
-| GAP-ADD-01 | Reconciliation outstanding | Referensi movement opname: dokumen tersirat vs `opname_session_id` eksplisit. | `stock_movements.opname_session_id` eksplisit nullable FK (usulan existing draft). | `stock_movements`, `stock_opname_sessions` | `opname_session_id` | FK nullable, index | `create_stock_movements_table` | **Pending Approval** |
+| GAP-ADD-01 | Reconciliation outstanding | Referensi movement opname: dokumen tersirat vs `opname_session_id` eksplisit. | **Batch 05 boundary approved (explicit owner decision, 07 Dec 2026):** no `opname_session_id`, no FK to `stock_opname_sessions`; `document_id` mandatory NOT NULL; opname adjustments use approved Adjustment documents. Batch 07 adds `stock_opname_sessions.adjustment_document_id` without changing `stock_movements`. | `stock_movements`, `inventory_documents`, `stock_opname_sessions` | no `opname_session_id`; `document_id`; `adjustment_document_id` (sessions only) | no `opname_session_id` column/index/FK; FK-POL-05 for the Batch 07 pointer | Batch 05 `create_stock_movements_table`; Batch 07 `create_stock_opname_sessions_table` | **Approved for MVP implementation boundary (explicit owner decision); reconciliation source status remains Outstanding** |
 
 ### 2.6 Foreign Key Policy (Batch 03 scope, explicit owner approval)
 
@@ -211,9 +214,152 @@ Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit 
 - Check: `stock_balances_quantity_on_hand_non_negative_check` (`quantity_on_hand >= 0`).
 - No other table, column, foreign key, or constraint may be invented.
 
-**Batch 06 implementation approval gate:** These approvals authorize future Batch 06 migration implementation only after a separate explicit implementation instruction. They do not authorize Batch 07, `stock_opname_sessions`, `stock_opname_details`, or `audit_logs`. They do not create or validate service-layer concurrency implementation; D-T06 remains Proposed in BDL and must be implemented/tested later under its approved MVP strategy.
+**Batch 06 implementation approval gate:** These approvals authorize future Batch 06 migration implementation only after a separate explicit implementation instruction. They do not authorize Batch 07, `stock_opname_sessions`, `stock_opname_details`, or `audit_logs`. They do not create or validate service-layer concurrency implementation; D-T06 remains Proposed in BDL and must be implemented/tested later under its approved MVP strategy. Batch 07 approvals are recorded separately in §2.13 and do not alter this Batch 06 gate.
 
----
+### 2.13 Stock Opname & Audit (Batch 07 scope, explicit owner approval)
+
+**Batch 07 summary (07 December 2026):** The owner explicitly approved all seven Batch 07 technical decision groups and the three additional implementation details as FINAL MVP IMPLEMENTATION DECISIONS. This records documentation/approval only. No Batch 07 migration, model, factory, seeder, controller, service, repository, policy, config change, database command, or application code is created or executed by this approval record. BDL and reconciliation source statuses are unchanged. All Batch 01–06 approval records and guardrails remain intact.
+
+| Decision group | Decision ID and type | Original source status | Explicit owner approval | Final approved implementation value | Affected tables/columns | PK/FK/unique/index/CHECK impact | Migration impact | Schema/service boundary | Approval state |
+|---|---|---|---|---|---|---|---|---|---|
+| 1. Stock opname session lifecycle | B07-DOM-01 (new Batch 07 design-policy ID; not a BDL ID; D-B09/D-B15 not reused or overwritten) | New Batch 07 design policy; D-B09 remains Open (BDL); D-B15 remains Proposed (BDL) | **FINAL MVP IMPLEMENTATION DECISION (explicit owner approval, 07 Dec 2026)** | Session status uses `VARCHAR(30)` with a named CHECK allowing only `draft` and `posted`. `draft` is the initial status. `posted_by` and `posted_at` are nullable for Draft and required for Posted, enforced by application/service validation and an approved database CHECK where appropriate. Draft cancellation uses `deleted_at` only. No `Cancelled` status. No `Locked` status. Posted sessions are immutable. No location lock, lock table, `is_locked`, `locked_at`, or `lock_owner_id`. Active location validation is enforced by application/service logic. | `stock_opname_sessions`, `locations`, `users` | `status`, `posted_by`, `posted_at`, `deleted_at` | Named CHECK for status (`draft`,`posted`), posted-state consistency, and Draft-only `deleted_at`; supporting indexes per B07-IDX-01; FKs per FK-POL-05 | Batch 07 `create_stock_opname_sessions_table` only; no lock/`Locked` column, index, or table | Both: schema constraints and service validation | **Approved for MVP implementation (explicit owner decision); BDL statuses unchanged** |
+| 2. Resolution of SD-12 | B07-UNQ-01 (new Batch 07 design-policy ID; not a BDL ID) | New Batch 07 design policy; SD-12 remains Open (reconciliation) | **FINAL MVP IMPLEMENTATION DECISION (explicit owner approval, 07 Dec 2026)** | Approved solution: generated column plus composite UNIQUE. `stock_opname_details.serial_number_key BIGINT UNSIGNED GENERATED ALWAYS AS (COALESCE(serial_number_id, 0)) STORED`; `UNIQUE (session_id, item_id, serial_number_key)`. Non-serialized items: one aggregate detail row per `(session_id, item_id)`, with `serial_number_id = NULL`. Serialized items: one detail row per serial number; serialized rows require `serial_number_id`; non-serialized rows must have `serial_number_id = NULL`. Serial quantity and tracking-type consistency are validated by application/service logic. Ensure zero cannot be a valid serial number ID. Keep the generated column out of ordinary application mass assignment. Require target MySQL runtime compatibility verification before deployment. | `stock_opname_details`, `stock_opname_sessions`, `items`, `serial_numbers` | `session_id`, `item_id`, `serial_number_id`, generated `serial_number_key` | Generated stored column; UNIQUE `stock_opname_details_session_item_serial_unique` on `(session_id, item_id, serial_number_key)`; no competing unique constraint; FK/index per FK-POL-05 and B07-IDX-01 | Batch 07 `create_stock_opname_details_table`; runtime verification required before deployment | Both: DB-enforced uniqueness; application/service tracking and quantity validation | **Approved for MVP implementation (explicit owner decision); reconciliation source status remains Open; runtime compatibility not yet verified** |
+| 3. Resolution of SD-14 | B07-REF-01 (new Batch 07 design-policy ID; not a BDL ID) | New Batch 07 design policy; SD-14 remains Open (reconciliation) | **FINAL MVP IMPLEMENTATION DECISION (explicit owner approval, 07 Dec 2026)** | Approved solution: polymorphic-only audit references. Use `auditable_type VARCHAR(100) NOT NULL` and `auditable_id BIGINT UNSIGNED NOT NULL`. Do not add `document_id`. Do not add a competing explicit object reference. No direct polymorphic target FK. Use stable application-level morph mappings. Audit events must preserve actor, action, timestamp, and object reference. Metadata must not contain passwords, tokens, or other secrets. | `audit_logs`, `users` (actor context) | `actor_id`, `action`, `auditable_type`, `auditable_id`, `metadata`, `occurred_at`; no `document_id` | Composite index `audit_logs_auditable_index` on `(auditable_type, auditable_id)`; no polymorphic target FK; no `document_id` column/FK | Batch 07 `create_audit_logs_table` only | Both: stable morph mapping in application; append-only audit service within the primary transaction | **Approved for MVP implementation (explicit owner decision); reconciliation source status remains Open** |
+| 4. Opname-to-Adjustment traceability | B07-LINK-01 (new Batch 07 design-policy ID; not a BDL ID) | New Batch 07 design policy; GAP-ADD-01 remains Outstanding (reconciliation) | **FINAL MVP IMPLEMENTATION DECISION (explicit owner approval, 07 Dec 2026)** | Add `adjustment_document_id BIGINT UNSIGNED NULL` to `stock_opname_sessions`; FK to `inventory_documents.id`; UNIQUE nullable constraint; `ON DELETE RESTRICT`; `ON UPDATE RESTRICT`. No `opname_session_id` on `stock_movements`. Do not change the approved Batch 05 `stock_movements` schema. Business flow: posted stock opname identifies a variance; an Adjustment inventory document is created where required; adjustment document details describe the correction; stock movements use `movement_type = ADJUSTMENT`; the session references the resulting adjustment through `adjustment_document_id`; all document and movement posting behavior follows the approved Batch 05 rules. | `stock_opname_sessions`, `inventory_documents`, `inventory_document_items`, `stock_movements` | `adjustment_document_id` on sessions; no `opname_session_id` on movements | Nullable FK to `inventory_documents.id` RESTRICT/RESTRICT; UNIQUE nullable `stock_opname_sessions_adjustment_document_id_unique`; no Batch 05 movement change | Batch 07 `create_stock_opname_sessions_table`; Batch 05 `stock_movements` unchanged | Schema pointer plus service posting flow; adjustment document remains the movement source | **Approved for MVP implementation (explicit owner decision); GAP-ADD-01 source status remains Outstanding** |
+| 5. Timestamp and timezone policy | B07-TS-01 (new Batch 07 design-policy ID; not a BDL ID) | New Batch 07 design policy; D-T01 remains Proposed (BDL) | **FINAL MVP IMPLEMENTATION DECISION (explicit owner approval, 07 Dec 2026)** | Business event timestamps use `DATETIME(6)`. Store UTC instants. Backend explicitly supplies event timestamps. Do not use database `CURRENT_TIMESTAMP` defaults for these business event fields. Laravel `created_at` and `updated_at` follow existing project conventions. Do not modify `config/app.php`. Do not silently resolve D-T01. No per-user timezone configuration in MVP. Relevant fields: `stock_opname_sessions.snapshot_at`, `stock_opname_sessions.posted_at`, `stock_opname_sessions.deleted_at`, `audit_logs.occurred_at`. | `stock_opname_sessions`, `audit_logs` | `snapshot_at`, `posted_at`, `deleted_at`, `occurred_at`, `created_at`, `updated_at` | DATETIME(6) for business events; no DB default for those fields; Laravel timestamps unchanged | Batch 07 migrations plus service; no config/app.php change | Schema types plus backend timestamp provisioning; display conversion deferred to D-T01 | **Approved for MVP implementation (explicit owner decision); D-T01 remains Proposed; no timezone/config change** |
+| 6. Batch 07 foreign key policy | FK-POL-05 (new Batch 07 design-policy ID; not a BDL ID) | New Batch 07 design policy | **FINAL MVP IMPLEMENTATION DECISION (explicit owner approval, 07 Dec 2026)** | Approve `ON DELETE RESTRICT` and `ON UPDATE RESTRICT` for all nine Batch 07 foreign keys. `stock_opname_sessions`: `location_id -> locations.id` NOT NULL; `created_by -> users.id` NOT NULL; `posted_by -> users.id` NULL; `adjustment_document_id -> inventory_documents.id` NULL. `stock_opname_details`: `session_id -> stock_opname_sessions.id` NOT NULL; `item_id -> items.id` NOT NULL; `serial_number_id -> serial_numbers.id` NULL; `counted_by -> users.id` NULL. `audit_logs`: `actor_id -> users.id` NULL. No CASCADE DELETE. No CASCADE UPDATE. No SET NULL. No implicit destructive deletion of historical records. | `stock_opname_sessions`, `stock_opname_details`, `audit_logs`; targets `locations`, `users`, `inventory_documents`, `items`, `serial_numbers` | Nine FK columns listed above | All nine FKs RESTRICT/RESTRICT with approved nullability | Batch 07 migrations must set explicit RESTRICT/RESTRICT behavior for all nine relationships | Schema | **Approved for MVP implementation (explicit owner decision); not a BDL status change** |
+| 7. Batch 07 index and unique constraint policy | B07-IDX-01 (new Batch 07 design-policy ID; not a BDL ID) | New Batch 07 design policy | **FINAL MVP IMPLEMENTATION DECISION (explicit owner approval, 07 Dec 2026)** | Approve the index and constraint definitions below. `stock_opname_sessions`: PRIMARY KEY `id`; UNIQUE `session_number`; UNIQUE nullable `adjustment_document_id`; INDEX `location_id`; INDEX `status`; INDEX `snapshot_at`; INDEX `created_by`; INDEX `posted_by`. `stock_opname_details`: PRIMARY KEY `id`; GENERATED STORED `serial_number_key`; UNIQUE `(session_id, item_id, serial_number_key)`; INDEX `item_id`; INDEX `serial_number_id`; INDEX `counted_by`. `audit_logs`: PRIMARY KEY `id`; INDEX `(auditable_type, auditable_id)`; INDEX `actor_id`; INDEX `action`; INDEX `occurred_at`. Do not invent additional UNIQUE constraints. | `stock_opname_sessions`, `stock_opname_details`, `audit_logs` | PK, unique, and index columns listed above | Exact names and columns recorded in the final schema baseline below | Batch 07 migrations must use exactly these approved index/constraint names and columns | Schema | **Approved for MVP implementation (explicit owner decision); not a BDL status change** |
+
+#### 2.13.1 Additional Approved Implementation Detail 1 — Uncounted Stock Opname Detail Representation
+
+Associated with B07-UNQ-01 and B07-DOM-01. For `stock_opname_details`:
+
+| Column | Type | Nullable | Default |
+|---|---|---:|---|
+| `snapshot_quantity` | DECIMAL(18,4) | NO | - |
+| `counted_quantity` | DECIMAL(18,4) | YES | NULL |
+| `variance` | DECIMAL(18,4) | YES | NULL |
+
+Approved semantics:
+- `counted_quantity = NULL` means not yet counted.
+- `variance = NULL` while the item has not been counted.
+- After counting, `counted_quantity` must be non-negative.
+- `variance = counted_quantity - snapshot_quantity`.
+- A counted detail must have a valid variance.
+- Service must reject posting if any required detail remains uncounted.
+- Service must require a reason when a variance requires adjustment.
+- Quantity precision and serialized integer rules follow approved D-B05/SD-01.
+
+#### 2.13.2 Additional Approved Implementation Detail 2 — Append-only Audit Ledger
+
+Associated with B07-REF-01. For `audit_logs`:
+- No `updated_at`.
+- No `deleted_at`.
+- No ordinary update operation.
+- No ordinary delete operation.
+- Audit writing must occur within the same transaction as the corresponding critical business operation.
+- If audit writing fails, the primary business transaction must roll back.
+- True immutability requires appropriate application/repository/database controls and must not be falsely claimed as complete merely because the migration omits mutation columns.
+- No retention, purge, or deletion mechanism may be introduced.
+
+#### 2.13.3 Additional Approved Implementation Detail 3 — OPNAME_ADJUSTMENT Documentation Conflict
+
+Associated with B05-DOM-01 and B07-LINK-01. Preserve the approved Batch 05 decision:
+- `OPNAME_ADJUSTMENT` is excluded from the movement type domain.
+- Stock opname differences use approved Adjustment inventory documents.
+- Movement type is `ADJUSTMENT`.
+- Do not silently change Batch 05 Approval Register values.
+- BRA/SRS wording still contains the earlier term and requires separate change-control/documentation reconciliation.
+- Do not change original source document statuses.
+
+#### 2.13.4 Final approved `stock_opname_sessions` schema baseline
+
+| Column | Type | Nullable | Default |
+|---|---|---:|---|
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | NO | - |
+| `session_number` | VARCHAR(50) | NO | - |
+| `location_id` | BIGINT UNSIGNED | NO | - |
+| `snapshot_at` | DATETIME(6) | NO | - |
+| `status` | VARCHAR(30) | NO | `draft` |
+| `created_by` | BIGINT UNSIGNED | NO | - |
+| `posted_by` | BIGINT UNSIGNED | YES | NULL |
+| `posted_at` | DATETIME(6) | YES | NULL |
+| `adjustment_document_id` | BIGINT UNSIGNED | YES | NULL |
+| `notes` | TEXT | YES | NULL |
+| `deleted_at` | DATETIME(6) | YES | NULL |
+| `created_at` | TIMESTAMP | YES | NULL |
+| `updated_at` | TIMESTAMP | YES | NULL |
+
+- Primary key: `id`.
+- Unique: `stock_opname_sessions_session_number_unique` (`session_number`); `stock_opname_sessions_adjustment_document_id_unique` (`adjustment_document_id`, nullable).
+- Indexes: `stock_opname_sessions_location_id_index`, `stock_opname_sessions_status_index`, `stock_opname_sessions_snapshot_at_index`, `stock_opname_sessions_created_by_index`, `stock_opname_sessions_posted_by_index`.
+- Checks: `stock_opname_sessions_status_check` (`status IN ('draft','posted')`); `stock_opname_sessions_posted_state_check` (Draft has NULL `posted_by`/`posted_at`; Posted has both NOT NULL); `stock_opname_sessions_deleted_at_draft_check` (`deleted_at IS NULL OR status = 'draft'`).
+- Foreign keys: `location_id`, `created_by`, `posted_by`, `adjustment_document_id`; all `ON DELETE RESTRICT`, `ON UPDATE RESTRICT`.
+- No `is_locked`, `locked_at`, `lock_owner_id`, `Locked` status, lock table, retention field, or purge field.
+
+#### 2.13.5 Final approved `stock_opname_details` schema baseline
+
+| Column | Type | Nullable | Default |
+|---|---|---:|---|
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | NO | - |
+| `session_id` | BIGINT UNSIGNED | NO | - |
+| `item_id` | BIGINT UNSIGNED | NO | - |
+| `serial_number_id` | BIGINT UNSIGNED | YES | NULL |
+| `serial_number_key` | BIGINT UNSIGNED GENERATED ALWAYS AS (COALESCE(`serial_number_id`, 0)) STORED | NO | generated |
+| `snapshot_quantity` | DECIMAL(18,4) | NO | - |
+| `counted_quantity` | DECIMAL(18,4) | YES | NULL |
+| `variance` | DECIMAL(18,4) | YES | NULL |
+| `reason` | TEXT | YES | NULL |
+| `counted_by` | BIGINT UNSIGNED | YES | NULL |
+| `created_at` | TIMESTAMP | YES | NULL |
+| `updated_at` | TIMESTAMP | YES | NULL |
+
+- Primary key: `id`.
+- Generated stored column: `serial_number_key`; keep out of ordinary application mass assignment.
+- Unique: `stock_opname_details_session_item_serial_unique` (`session_id`, `item_id`, `serial_number_key`).
+- Indexes: `stock_opname_details_item_id_index`, `stock_opname_details_serial_number_id_index`, `stock_opname_details_counted_by_index`.
+- Checks: `stock_opname_details_quantities_non_negative_check` (`snapshot_quantity >= 0` and `counted_quantity IS NULL OR counted_quantity >= 0`); `stock_opname_details_variance_check` (NULL counted implies NULL variance; otherwise `variance = counted_quantity - snapshot_quantity`).
+- Foreign keys: `session_id`, `item_id`, `serial_number_id`, `counted_by`; all `ON DELETE RESTRICT`, `ON UPDATE RESTRICT`.
+- No competing unique constraint; no additional UNIQUE constraint may be invented.
+
+#### 2.13.6 Final approved `audit_logs` schema baseline
+
+| Column | Type | Nullable | Default |
+|---|---|---:|---|
+| `id` | BIGINT UNSIGNED AUTO_INCREMENT | NO | - |
+| `actor_id` | BIGINT UNSIGNED | YES | NULL |
+| `action` | VARCHAR(50) | NO | - |
+| `auditable_type` | VARCHAR(100) | NO | - |
+| `auditable_id` | BIGINT UNSIGNED | NO | - |
+| `metadata` | JSON | YES | NULL |
+| `occurred_at` | DATETIME(6) | NO | - |
+
+- Primary key: `id`.
+- Indexes: `audit_logs_auditable_index` (`auditable_type`, `auditable_id`), `audit_logs_actor_id_index`, `audit_logs_action_index`, `audit_logs_occurred_at_index`.
+- Check: `audit_logs_action_check` (`action IN ('create','update','post','cancel')`).
+- Foreign key: `actor_id -> users.id`; `ON DELETE RESTRICT`, `ON UPDATE RESTRICT`.
+- No `document_id`; no polymorphic target FK; no `updated_at`; no `deleted_at`; no retention/purge field or job.
+
+#### 2.13.7 Batch 07 FK and index verification summary
+
+| Table | Foreign key | Nullable | Policy |
+|---|---|---:|---|
+| `stock_opname_sessions` | `location_id -> locations.id` | NO | RESTRICT/RESTRICT |
+| `stock_opname_sessions` | `created_by -> users.id` | NO | RESTRICT/RESTRICT |
+| `stock_opname_sessions` | `posted_by -> users.id` | YES | RESTRICT/RESTRICT |
+| `stock_opname_sessions` | `adjustment_document_id -> inventory_documents.id` | YES | RESTRICT/RESTRICT |
+| `stock_opname_details` | `session_id -> stock_opname_sessions.id` | NO | RESTRICT/RESTRICT |
+| `stock_opname_details` | `item_id -> items.id` | NO | RESTRICT/RESTRICT |
+| `stock_opname_details` | `serial_number_id -> serial_numbers.id` | YES | RESTRICT/RESTRICT |
+| `stock_opname_details` | `counted_by -> users.id` | YES | RESTRICT/RESTRICT |
+| `audit_logs` | `actor_id -> users.id` | YES | RESTRICT/RESTRICT |
+
+- Nine FKs total; all RESTRICT/RESTRICT.
+- No CASCADE DELETE, no CASCADE UPDATE, no SET NULL.
+- Unique constraints: `stock_opname_sessions_session_number_unique`, `stock_opname_sessions_adjustment_document_id_unique` (nullable), `stock_opname_details_session_item_serial_unique` (`session_id`, `item_id`, `serial_number_key`).
+- No additional UNIQUE constraint.
+
+**Batch 07 implementation approval gate:** These approvals authorize future Batch 07 migration implementation only after a separate explicit implementation instruction. They do not authorize execution of migrations, creation of models/factories/seeders/services/policies/tests, or any database command. D-B09 remains Open (no location lock), D-B16 remains Open (no audit retention/purge), D-T01 remains Proposed (no config/timezone change), UD-03 remains Unresolved (Warehouse Operator cannot post or adjust), and SD-11 remains locked. GAP-ADD-01 remains Outstanding. Batch 05 movement types remain governed by B05-DOM-01, and no `stock_movements` schema change is authorized. Implementation and testing are not claimed as complete.
 
 ---
 
@@ -271,7 +417,8 @@ Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit 
 
 | ID | Source status | User explicit approval in this doc |
 |---|---|---|
-| SD-12, SD-14 | Open | Not recorded / Pending Approval |
+| SD-12 | Open | **Approved for MVP implementation (explicit owner decision, 07 Dec 2026)**; generated stored `serial_number_key = COALESCE(serial_number_id, 0)` plus UNIQUE `(session_id, item_id, serial_number_key)` per B07-UNQ-01; reconciliation source status remains Open |
+| SD-14 | Open | **Approved for MVP implementation (explicit owner decision, 07 Dec 2026)**; polymorphic-only audit reference (`auditable_type`, `auditable_id`), no `document_id`, no polymorphic target FK, per B07-REF-01; reconciliation source status remains Open |
 | SD-01 | Open | **Approved for MVP implementation (explicit owner decision)**; reconciliation/BDL source status remains unchanged |
 | SD-02 | Open | **Approved for MVP implementation (explicit owner decision, 06 Dec 2026)**; global UNIQUE `material_number` NOT NULL; consistent with D-B01 |
 | SD-03 | Open | **Approved for MVP implementation (explicit owner decision, 06 Dec 2026)**; UNIQUE(`warehouse_id`,`code`) |
@@ -308,14 +455,15 @@ Semua ID di bawah ini **Pending Approval** kecuali yang sudah dicatat eksplisit 
 | D-B06/D-B07/D-B08/D-B14/D-B15/SD-06/SD-07/SD-08 consistency recorded | OK | D-B06 supplier optional (`supplier_id` nullable, app validation). D-B07 Draft/Posted only, posted fields nullable for Draft and required when Posted, Posted immutable, backend authorization mandatory. D-B08 correction via separate `adjustment`/`reversal` docs with `corrects_document_id` + `correction_reason`, never edit Posted. D-B14 opening_balance uses existing header/detail tables (no extra table), consistent with SD-06. D-B15 Draft cancel via `deleted_at` only, Draft-only, no `Cancelled` status, consistent with SD-08. All consistent with RULE-010/011/012/018/019/020/024/025/026 and no-Cancelled-state guard. |
 | Batch 04 domain/FK/boundary consistency recorded | OK | DOC-DOM-01 document_type=`inbound,outbound,transfer,opening_balance,adjustment,reversal`; DOC-DOM-02 status=`draft,posted`; both VARCHAR+named CHECK (Batch 02/03 pattern). FK-POL-02 RESTRICT/RESTRICT for all 11 listed Batch 04 FKs, no cascade delete. BND-04-01 no `warehouse_id` on header; BND-04-02 keep `line_no` + UNIQUE(`document_id`,`line_no`); BND-04-03 keep UNIQUE(`document_item_id`,`serial_number_id`) and no global unique on `inventory_document_item_serials.serial_number_id`; BND-04-04 no unsupported columns, preserve quantity DECIMAL(18,4) and serialized integer rules. |
 | Batch 05 stock_movements approvals recorded | OK | SD-04 approved (07 Dec 2026): non-serialized by item/location, serialized per serial number; non-serialized qty follows `units.precision`; serialized qty integer and one unit per serial; `serial_number_id` NULL for non-serialized, required for serialized; app/service tracking validation. GAP-ADD-01 approved: no `opname_session_id` in Batch 05, no FK to `stock_opname_sessions`, `document_id` mandatory NOT NULL, movements originate from inventory documents, opname integration deferred to Batch 07, opname adjustments via approved Adjustment documents in MVP scope. B05-DOM-01: `movement_type` VARCHAR(30) NOT NULL named CHECK (`INBOUND,OUTBOUND,TRANSFER_OUT,TRANSFER_IN,OPENING_BALANCE,ADJUSTMENT,REVERSAL`), no `OPNAME_ADJUSTMENT`, no MySQL ENUM; semantics/sign/mapping/paired-transfer enforced in app/service where cross-table. FK-POL-03: 5 FKs RESTRICT/RESTRICT, no cascade, no set null. BND-05-01: no `document_item_id`. B05-TS-01: `occurred_at` DATETIME(6) NOT NULL no DB default, UTC instant provided by backend; `actor_id`/`document_id` mandatory FKs; no `opname_session_id`; posting/auth validated by backend/service. B05-LEDGER-01: no `updated_at`, no `deleted_at`, no ordinary edit/delete, corrections via new Adjustment/Reversal docs. |
-| Only explicitly approved items recorded as approved | OK | Approved: D-T05, UD-03 boundary, SD-11 guard, D-B05, SD-01, D-B01, D-B02, D-B03, D-B04, D-B06, D-B07, D-B08, D-B10, D-B14, D-B15, SD-02, SD-03, SD-04, SD-05, SD-06, SD-07, SD-08, GAP-ADD-01 (Batch 05 boundary), FK-POL-01, FK-POL-02, FK-POL-03, DOC-DOM-01, DOC-DOM-02, BND-04-01..04, B05-DOM-01, BND-05-01, B05-TS-01, B05-LEDGER-01 (MVP implementation decisions/policies/boundaries). SB-06-01, SB-06-02, SB-06-03, SB-06-04, SB-06-05, FK-POL-04, SD-13, and D-T06 implementation strategy are also approved as recorded; all others Pending/unchanged by this record. |
+| Only explicitly approved items recorded as approved | OK | Approved: D-T05, UD-03 boundary, SD-11 guard, D-B05, SD-01, D-B01, D-B02, D-B03, D-B04, D-B06, D-B07, D-B08, D-B10, D-B14, D-B15, SD-02, SD-03, SD-04, SD-05, SD-06, SD-07, SD-08, GAP-ADD-01 (Batch 05 boundary), FK-POL-01, FK-POL-02, FK-POL-03, DOC-DOM-01, DOC-DOM-02, BND-04-01..04, B05-DOM-01, BND-05-01, B05-TS-01, B05-LEDGER-01 (MVP implementation decisions/policies/boundaries). SB-06-01, SB-06-02, SB-06-03, SB-06-04, SB-06-05, FK-POL-04, SD-13, and D-T06 implementation strategy are also approved as recorded. B07-DOM-01, B07-UNQ-01, B07-REF-01, B07-LINK-01, B07-TS-01, FK-POL-05, and B07-IDX-01 are approved as recorded in §2.13. All others Pending/unchanged by this record. |
 | Batch 06 stock_balances approvals recorded | OK | SB-06-01 approved aggregate item-location balance granularity for serialized and non-serialized items, no `serial_number_id`, unique `(item_id,location_id)`, serial identity remains in `serial_numbers`/`stock_movements`; SD-13 approved `quantity_on_hand DECIMAL(18,4) NOT NULL DEFAULT 0.0000` and named CHECK `stock_balances_quantity_on_hand_non_negative_check` (`quantity_on_hand >= 0`) with MySQL 8.0.16+ requirement and no runtime enforcement claim; FK-POL-04 approved RESTRICT/RESTRICT for `item_id`, `location_id`, and nullable `last_movement_id`; SB-06-02 keeps `last_movement_id` as nullable reconciliation pointer (not truth) updated in same transaction; SB-06-03 retains zero-balance rows; SB-06-04 keeps `created_at`/`updated_at` with no extra audit columns; SB-06-05 approved PK `id`, unique `stock_balances_item_location_unique` (`item_id`,`location_id`), indexes `stock_balances_location_id_index` and `stock_balances_last_movement_id_index`, no standalone item index and no extra unique constraints; D-T06 approved MVP transaction/row-lock/validation/retry/locking-order/service strategy with BDL status unchanged and no implementation/testing claim. |
+| Batch 07 stock opname/audit approvals recorded | OK | B07-DOM-01 approved session lifecycle `draft`/`posted` only, Draft-only `deleted_at`, no `Cancelled`/`Locked`, no lock columns/table, Posted immutable; B07-UNQ-01 approved generated stored `serial_number_key = COALESCE(serial_number_id, 0)` plus UNIQUE `(session_id, item_id, serial_number_key)` with non-serialized aggregate and serialized per-serial rules; B07-REF-01 approved polymorphic-only `auditable_type`/`auditable_id` with no `document_id` and no polymorphic target FK; B07-LINK-01 approved nullable unique `adjustment_document_id` on sessions, no `opname_session_id` on `stock_movements`, and Adjustment documents as the movement source; B07-TS-01 approved `DATETIME(6)` UTC backend-supplied event timestamps with no DB default and no `config/app.php` change; FK-POL-05 approved nine RESTRICT/RESTRICT FKs; B07-IDX-01 approved the exact PK/unique/index list. Three additional details recorded: uncounted detail representation (`counted_quantity`/`variance` nullable), append-only audit ledger, and the `OPNAME_ADJUSTMENT` documentation conflict. All BDL/reconciliation source statuses unchanged. |
 
 ---
 
 ## 5. Approval Gate
 
-Dokumen ini **tidak** membekukan schema. Persetujuan eksplisit yang ada saat ini mencakup **D-T05, batas MVP UD-03, guard SD-11, D-B05, SD-01, D-B01, D-B02, D-B03, D-B04, D-B06, D-B07, D-B08, D-B10, D-B14, D-B15, SD-02, SD-03, SD-04, SD-05, SD-06, SD-07, SD-08, GAP-ADD-01 (Batch 05 boundary), FK-POL-01, FK-POL-02, FK-POL-03, DOC-DOM-01, DOC-DOM-02, BND-04-01..04, B05-DOM-01, BND-05-01, B05-TS-01, B05-LEDGER-01, SB-06-01, SB-06-02, SB-06-03, SB-06-04, SB-06-05, FK-POL-04, SD-13, dan strategi implementasi D-T06** saja. Sebelum implementasi database dimulai, gate tetap berlaku:
+Dokumen ini **tidak** membekukan schema. Persetujuan eksplisit yang ada saat ini mencakup **D-T05, batas MVP UD-03, guard SD-11, D-B05, SD-01, D-B01, D-B02, D-B03, D-B04, D-B06, D-B07, D-B08, D-B10, D-B14, D-B15, SD-02, SD-03, SD-04, SD-05, SD-06, SD-07, SD-08, GAP-ADD-01 (Batch 05 boundary), FK-POL-01, FK-POL-02, FK-POL-03, DOC-DOM-01, DOC-DOM-02, BND-04-01..04, B05-DOM-01, BND-05-01, B05-TS-01, B05-LEDGER-01, SB-06-01, SB-06-02, SB-06-03, SB-06-04, SB-06-05, FK-POL-04, SD-13, strategi implementasi D-T06, B07-DOM-01, B07-UNQ-01, B07-REF-01, B07-LINK-01, B07-TS-01, FK-POL-05, dan B07-IDX-01** saja. Sebelum implementasi database dimulai, gate tetap berlaku:
 
 1. Gunakan hanya persetujuan eksplisit yang tercatat di dokumen ini.
 2. Jangan mengubah status BDL secara otomatis.
@@ -325,7 +473,8 @@ Dokumen ini **tidak** membekukan schema. Persetujuan eksplisit yang ada saat ini
 6. D-B06/D-B07/D-B08/D-B14/D-B15/SD-06/SD-07/SD-08/DOC-DOM-01/DOC-DOM-02/FK-POL-02/BND-04-01..04 sudah disetujui eksplisit untuk MVP implementation (06 Dec 2026): `inventory_documents.supplier_id` nullable (supplier optional, validasi app); lifecycle Draft/Posted only, `posted_by`/`posted_at` nullable untuk Draft dan wajib saat Posted, Posted immutable, backend authorization mandatory; koreksi via dokumen terpisah `adjustment`/`reversal` dengan `corrects_document_id` self-reference + `correction_reason`, never edit Posted; opening balance pakai `opening_balance` document type pada header/detail existing (tanpa tabel tambahan); Draft cancel pakai `deleted_at` (SoftDeletes) Draft-only, no `Cancelled` status, Posted tidak bisa dihapus; `document_type` domain `inbound,outbound,transfer,opening_balance,adjustment,reversal`; `status` domain `draft,posted`; keduanya VARCHAR + named CHECK (pola Batch 02/03); semua FK Batch 04 RESTRICT ON DELETE/UPDATE; no `warehouse_id` di header; keep `line_no` + UNIQUE(`document_id,line_no`); keep UNIQUE(`document_item_id,serial_number_id`) dan no global unique pada `inventory_document_item_serials.serial_number_id`; no unsupported business columns; preserve quantity DECIMAL(18,4) + serialized integer rules.
 7. SD-04/GAP-ADD-01/B05-DOM-01/FK-POL-03/BND-05-01/B05-TS-01/B05-LEDGER-01 sudah disetujui eksplisit untuk MVP implementation (07 Dec 2026): `stock_movements` scope Batch 05 only (no `stock_balances`, no `stock_opname_sessions`, no `audit_logs` table). Non-serialized movement by item/location; serialized movement per serial number; non-serialized qty follows `units.precision`; serialized qty integer and one unit per serial; `serial_number_id` NULL for non-serialized, required for serialized; tracking consistency enforced by app/service validation. No `opname_session_id` in Batch 05 and no FK to `stock_opname_sessions`; `document_id` mandatory NOT NULL; movements originate from inventory documents; opname integration deferred to Batch 07; opname adjustments represented through approved Adjustment documents in MVP scope. `movement_type` VARCHAR(30) NOT NULL named CHECK (`INBOUND,OUTBOUND,TRANSFER_OUT,TRANSFER_IN,OPENING_BALANCE,ADJUSTMENT,REVERSAL`), no `OPNAME_ADJUSTMENT`, no MySQL ENUM; movement semantics/sign/document-type mapping/paired transfer consistency enforced in app/service where cross-table. FK-POL-03 RESTRICT/RESTRICT for 5 FKs (`item_id`,`location_id`,`document_id`,`serial_number_id`,`actor_id`) with nullability as approved; no cascade, no set null. No `document_item_id`. `occurred_at` DATETIME(6) NOT NULL, no DB CURRENT_TIMESTAMP default, backend provides UTC instant explicitly. No `updated_at`, no `deleted_at`; no ordinary edit/delete of movement history; corrections via new approved Adjustment/Reversal documents.
 8. SB-06-01/SB-06-02/SB-06-03/SB-06-04/SB-06-05/FK-POL-04/SD-13/D-T06 sudah disetujui eksplisit untuk MVP implementation (07 Dec 2026): `stock_balances` hanya untuk Batch 06; satu baris agregat per `(item_id,location_id)` untuk serialized dan non-serialized; tanpa `serial_number_id`; serial identity tetap di `serial_numbers`/`stock_movements`; `quantity_on_hand DECIMAL(18,4) NOT NULL DEFAULT 0.0000` dengan CHECK bernama `stock_balances_quantity_on_hand_non_negative_check` (`quantity_on_hand >= 0`, MySQL 8.0.16+ untuk enforcement runtime yang belum diverifikasi); 3 FK RESTRICT/RESTRICT (`item_id`, `location_id`, nullable `last_movement_id`); `last_movement_id` sebagai pointer rekonsiliasi nullable ke `stock_movements.id`, bukan sumber kebenaran, diupdate dalam transaksi yang sama; baris saldo nol tetap disimpan; `created_at`/`updated_at` dipertahankan tanpa audit column tambahan; PK `id`, UNIQUE `stock_balances_item_location_unique` (`item_id`,`location_id`), index `stock_balances_location_id_index` dan `stock_balances_last_movement_id_index`, tanpa standalone `item_id` index dan tanpa unique constraint tambahan. D-T06 menyetujui strategi service-layer: transaksi DB, `SELECT ... FOR UPDATE`, validasi kuantitas tersedia, pencegahan saldo negatif, atomicitas movement+balance, rollback penuh, locking order konsisten, insert/upsert aman untuk baris baru, penanganan duplicate-key/retry, dan update `last_movement_id` dalam transaksi yang sama; status BDL Proposed tidak berubah dan implementasi/pengujian tidak dinyatakan selesai.
-9. Jangan membuat migration/model/factory/seeder/controller/service/config change/`.env` change sebelum instruksi implementasi eksplisit berikutnya.
-10. Perbarui dokumen ini jika ada persetujuan eksplisit tambahan.
+9. B07-DOM-01/B07-UNQ-01/B07-REF-01/B07-LINK-01/B07-TS-01/FK-POL-05/B07-IDX-01 sudah disetujui eksplisit untuk MVP implementation (07 Dec 2026): `stock_opname_sessions` hanya `draft`/`posted`, Draft-only `deleted_at`, tanpa `Cancelled`/`Locked`, tanpa lock column/table, Posted immutable; `stock_opname_details` memakai generated stored `serial_number_key = COALESCE(serial_number_id, 0)` dengan UNIQUE `(session_id, item_id, serial_number_key)`, satu baris agregat non-serialized dan satu baris per serial untuk serialized; `audit_logs` memakai polymorphic-only `auditable_type`/`auditable_id` tanpa `document_id` dan tanpa polymorphic target FK; `stock_opname_sessions.adjustment_document_id` nullable unique FK ke `inventory_documents.id`, tanpa `opname_session_id` pada `stock_movements`; timestamp bisnis `DATETIME(6)` UTC backend-supplied tanpa DB default dan tanpa perubahan `config/app.php`; sembilan FK Batch 07 RESTRICT/RESTRICT; index/unique persis sesuai §2.13. Detail tambahan: `counted_quantity`/`variance` nullable sampai dihitung, audit append-only tanpa `updated_at`/`deleted_at` dan ditulis dalam transaksi yang sama, serta `OPNAME_ADJUSTMENT` tetap dikecualikan sesuai B05-DOM-01. Status BDL/reconciliation tidak berubah; implementasi/pengujian tidak dinyatakan selesai.
+10. Jangan membuat migration/model/factory/seeder/controller/service/config change/`.env` change sebelum instruksi implementasi eksplisit berikutnya. Batch 07 memerlukan Batch 07 Migration Readiness Review dan instruksi implementasi terpisah.
+11. Perbarui dokumen ini jika ada persetujuan eksplisit tambahan.
 
 Tidak ada migration, model, factory, seeder, source code, config, `.env`, atau perintah database yang dijalankan oleh dokumen ini.
